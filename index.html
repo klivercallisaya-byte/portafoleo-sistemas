@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kliver Ángel Callisaya | Portafolio 3D Interactivo</title>
+    <style>
+        :root {
+            --bg-color: #050811;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #0f1c3f 0%, #050811 75%);
+            --glass-bg: rgba(13, 21, 42, 0.68);
+            --glass-border: rgba(0, 240, 255, 0.25);
+            --primary: #00f0ff;
+            --secondary: #3b82f6;
+            --accent: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+            --particle-color: 0, 240, 255;
+            --canvas-bg: #050811;
+        }
+
+        [data-theme="cyber"] {
+            --bg-color: #0b0514;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #2a0e4a 0%, #0b0514 75%);
+            --glass-bg: rgba(24, 11, 46, 0.7);
+            --glass-border: rgba(236, 72, 153, 0.35);
+            --primary: #ec4899;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --text-main: #fdf4ff;
+            --text-muted: #cbd5e1;
+            --particle-color: 236, 72, 153;
+            --canvas-bg: #0b0514;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #e0f2fe 0%, #f1f5f9 75%);
+            --glass-bg: rgba(255, 255, 255, 0.82);
+            --glass-border: rgba(2, 132, 199, 0.25);
+            --primary: #0284c7;
+            --secondary: #2563eb;
+            --accent: #7c3aed;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.15);
+            --particle-color: 2, 132, 199;
+            --canvas-bg: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-color);
+            background-image: var(--bg-gradient);
+            color: var(--text-main);
+            overflow-x: hidden;
+            perspective: 1400px;
+            transition: background 0.5s ease, color 0.4s ease;
+        }
+
+        /* Lienzo 3D Interactivo de Fondo */
+        #bg-3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Barra de Navegación Flotante */
+        header {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 1060px;
+            z-index: 1000;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 999px;
+            padding: 12px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            transition: all 0.4s ease;
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand span {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--primary);
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0.85;
+            transition: color 0.25s, opacity 0.25s, transform 0.25s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+            opacity: 1;
+            transform: translateY(-2px);
+        }
+
+        .theme-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            border: none;
+            padding: 7px 15px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.25);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 240, 255, 0.45);
+        }
+
+        /* Contenedor Principal */
+        .container {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 120px 20px 80px;
+        }
+
+        /* Sección Hero 3D */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 50px;
+            padding: 20px 0;
+        }
+
+        .badge-location {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, var(--text-main) 25%, var(--primary) 75%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .typing-wrapper {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1.15rem;
+            color: var(--primary);
+            min-height: 30px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .hero-contact {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .contact-pill {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 9px 16px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.25s, border-color 0.25s;
+        }
+
+        .contact-pill:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+
+        /* Cubo 3D CSS Puro en Hero */
+        .cube-scene {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            perspective: 800px;
+            cursor: grab;
+        }
+
+        .cube-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 14s infinite linear;
+        }
+
+        .cube-scene:hover .cube-3d {
+            animation-play-state: paused;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: var(--glass-bg);
+            border: 2px solid var(--primary);
+            box-shadow: inset 0 0 25px rgba(0, 240, 255, 0.2), 0 0 20px rgba(0, 240, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--primary);
+            text-align: center;
+            padding: 15px;
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+        }
+
+        .cube-face small {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .face-front  { transform: rotateY(0deg) translateZ(100px); }
+        .face-back   { transform: rotateY(180deg) translateZ(100px); }
+        .face-right  { transform: rotateY(90deg) translateZ(100px); }
+        .face-left   { transform: rotateY(-90deg) translateZ(100px); }
+        .face-top    { transform: rotateX(90deg) translateZ(100px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+        @keyframes rotateCube {
+            0%   { transform: rotateX(-18deg) rotateY(0deg); }
+            50%  { transform: rotateX(18deg) rotateY(180deg); }
+            100% { transform: rotateX(-18deg) rotateY(360deg); }
+        }
+
+        /* Tarjetas 3D Interactivas con Tilt */
+        .card-3d {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.4rem;
+            margin-bottom: 2.2rem;
+            box-shadow: var(--card-shadow);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .card-3d:hover {
+            border-color: var(--primary);
+        }
+
+        .card-inner {
+            transform: translateZ(24px);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.6rem;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.9rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-tag {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .profile-text {
+            font-size: 1.06rem;
+            line-height: 1.75;
+            color: var(--text-main);
+            opacity: 0.92;
+        }
+
+        /* Timeline de Experiencia y Educación */
+        .timeline {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .timeline-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-left: 4px solid var(--primary);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(6px);
+            background: rgba(0, 240, 255, 0.05);
+        }
+
+        .item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .item-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .item-org {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .item-date {
+            background: rgba(0, 240, 255, 0.12);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .item-list {
+            margin-top: 10px;
+            padding-left: 1.2rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+            font-size: 0.96rem;
+        }
+
+        .item-list li {
+            margin-bottom: 6px;
+        }
+
+        /* Grid de Habilidades e Idiomas */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .skill-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.4rem;
+        }
+
+        .skill-box h3 {
+            font-size: 1.08rem;
+            margin-bottom: 12px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-pill {
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .skill-pill:hover {
+            transform: translateY(-2px);
+            background: var(--primary);
+            color: #050811;
+        }
+
+        /* Tarjeta Destacada del Videojuego */
+        .game-showcase {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .game-modes {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+
+        .mode-badge {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, rgba(0,240,255,0.18), rgba(168,85,247,0.18));
+            border: 1px solid var(--primary);
+            color: var(--text-main);
+        }
+
+        .btn-play {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: 1rem;
+            border-radius: 14px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.35);
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        .btn-play:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 15px 40px rgba(0, 240, 255, 0.6);
+        }
+
+        .game-preview-box {
+            background: #060a16;
+            border: 2px solid var(--primary);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 0 30px rgba(0, 240, 255, 0.15);
+        }
+
+        .controls-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .key-cap {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-bottom: 3px solid var(--primary);
+            padding: 8px 4px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        /* Animación Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(35px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 40px;
+        }
+
+        @media (max-width: 820px) {
+            .hero, .game-showcase {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-contact, .game-modes {
+                justify-content: center;
+            }
+            header {
+                padding: 10px 16px;
+            }
+            nav a {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FONDO 3D INTERACTIVO EN CANVAS -->
+    <canvas id="bg-3d"></canvas>
+
+    <!-- NAVEGACIÓN -->
+    <header>
+        <div class="brand"><span></span> KLIVER.DEV</div>
+        <nav>
+            <a href="#perfil">Perfil</a>
+            <a href="#educacion">Educación</a>
+            <a href="#experiencia">Experiencia</a>
+            <a href="#habilidades">Habilidades</a>
+            <a href="#proyecto-juego">Juego GD</a>
+        </nav>
+        <button class="theme-btn" id="themeToggle" title="Cambiar entorno visual">🎨 Modo: Neón</button>
+    </header>
+
+    <div class="container">
+
+        <!-- HERO PRINCIPAL -->
+        <section class="hero">
+            <div>
+                <div class="badge-location">📍 La Paz, Bolivia • Portafolio & CV 2026</div>
+                <h1>KLIVER ÁNGEL CALLISAYA</h1>
+                <div class="typing-wrapper" id="typingText"></div>
+                <p class="profile-text">
+                    Bachiller Técnico Humanístico en formación, desarrollador de soluciones tecnológicas aplicadas, con experiencia en gestión contable y trayectoria deportiva semiprofesional.
+                </p>
+                <div class="hero-contact">
+                    <a href="tel:+59168038606" class="contact-pill">📞 +591 68038606</a>
+                    <a href="mailto:klivercallisaya@gmail.com" class="contact-pill">✉️ klivercallisaya@gmail.com</a>
+                    <a href="game/game.html" class="contact-pill" style="border-color: var(--primary); font-weight: 700;">🎮 Ir al Juego</a>
+                </div>
+            </div>
+
+            <!-- CUBO 3D INTERACTIVO -->
+            <div class="cube-scene" title="Pasa el cursor para detener o explorar">
+                <div class="cube-3d">
+                    <div class="cube-face face-front">BTH 2026<small>CSI • La Paz</small></div>
+                    <div class="cube-face face-back">RADAR<small>Anti-Collas 2026</small></div>
+                    <div class="cube-face face-right">ALWAYS READY<small>Fútbol Semiprofesional</small></div>
+                    <div class="cube-face face-left">CONTADURÍA<small>Sindicato de Transporte</small></div>
+                    <div class="cube-face face-top">GAME DEV<small>HTML5 • 2D Engine</small></div>
+                    <div class="cube-face face-bottom">KLIVER<small>Disciplina & Resultados</small></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PERFIL PROFESIONAL -->
+        <section id="perfil" class="card-3d reveal">
+            <div class="card-inner">
+                <div class="section-header">
+                    <h2>👤 Perfil Profesional</h2>
+                    <span class="section-tag">Resumen Ejecutivo</span>
+                </div>
+                <p class="profile-text">
+                    Estudiante próximo a culminar el nivel secundario con formación en <strong>Bachillerato Técnico Humanístico</strong>, experiencia práctica en pasantía de contaduría, desarrollo de soluciones tecnológicas aplicadas y trayectoria deportiva semiprofesional en el <strong>Club Always Ready</strong>. Perfil altamente disciplinado, proactivo y orientado a resultados, con capacidad demostrada para asumir responsabilidades, optimizar procesos y aportar valor inmediato desde el primer día.
+                </p>
+            </div>
+        </section>
+
+        <!-- EDUCACIÓN -->
+        <section id="educacion" class="card-3d reveal">
+            <div class="card-inner">
+                <div class="section-header">
+                    <h2>🎓 Educación</h2>
+                    <span class="section-tag">Formación Académica</span>
+                </div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="item-top">
+                            <div>
+                                <div class="item-title">Estudiante de Nivel Secundario (Próximo a culminar)</div>
+                                <div class="item-org">CSI — La Paz, Bolivia</div>
+                            </div>
+                            <span class="item-date">2021 – 2026</span>
+                        </div>
+                        <ul class="item-list">
+                            <li>Formación integral dentro del programa de <strong>Bachillerato Técnico Humanístico</strong>, combinando rigor académico con aplicación práctica.</li>
+                            <li>Desempeño constante enfocado en la responsabilidad, el cumplimiento puntual de objetivos y la resolución efectiva de problemas.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPERIENCIA Y PROYECTOS -->
+        <section id="experiencia" class="card-3d reveal">
+            <div class="card-inner">
+                <div class="section-header">
+                    <h2>🚀 Experiencia y Proyectos</h2>
+                    <span class="section-tag">Trayectoria & Logros</span>
+                </div>
+                <div class="timeline">
+
+                    <div class="timeline-item">
+                        <div class="item-top">
+                            <div>
+                                <div class="item-title">Desarrollador — Proyecto de Radar Anti-collas</div>
+                                <div class="item-org">Proyecto Tecnológico • La Paz, Bolivia</div>
+                            </div>
+                            <span class="item-date">Noviembre 2026</span>
+                        </div>
+                        <ul class="item-list">
+                            <li>Diseñé, desarrollé e implementé una solución tecnológica orientada a la detección y control de flujo para prevenir aglomeraciones y filas.</li>
+                            <li>Culminé exitosamente la entrega funcional del proyecto el <strong>24/11/2026</strong>, demostrando iniciativa propia, capacidad analítica y ejecución técnica.</li>
+                        </ul>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="item-top">
+                            <div>
+                                <div class="item-title">Jugador Semiprofesional de Fútbol</div>
+                                <div class="item-org">Club Always Ready — La Paz, Bolivia</div>
+                            </div>
+                            <span class="item-date">2024 – 2026</span>
+                        </div>
+                        <ul class="item-list">
+                            <li>Mantuve un alto estándar de disciplina, compromiso y rendimiento sostenido dentro de un entorno deportivo competitivo y exigente.</li>
+                            <li>Desarrollé sólidas habilidades de trabajo en equipo, resiliencia bajo presión, liderazgo en cancha y orientación permanente hacia el logro de metas colectivas.</li>
+                        </ul>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="item-top">
+                            <div>
+                                <div class="item-title">Pasantía de Contaduría</div>
+                                <div class="item-org">Sindicato de Transporte — La Paz, Bolivia</div>
+                            </div>
+                            <span class="item-date">Gestión 2026</span>
+                        </div>
+                        <ul class="item-list">
+                            <li>Ejecuté tareas de apoyo contable, registro y organización administrativa con alto nivel de precisión y confiabilidad.</li>
+                            <li>Cumplí satisfactoriamente con todas las responsabilidades asignadas dentro de los plazos establecidos, obteniendo resultados positivos y respaldo institucional.</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- HABILIDADES E IDIOMAS -->
+        <section id="habilidades" class="card-3d reveal">
+            <div class="card-inner">
+                <div class="section-header">
+                    <h2>⚡ Habilidades e Idiomas</h2>
+                    <span class="section-tag">Competencias Clave</span>
+                </div>
+                <div class="skills-grid">
+                    <div class="skill-box">
+                        <h3>🌐 Idiomas</h3>
+                        <div class="pill-group">
+                            <span class="skill-pill">Español (Nativo — Bolivia y España)</span>
+                            <span class="skill-pill">Inglés (Intermedio / Técnico)</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-box">
+                        <h3>🧠 Competencias Profesionales</h3>
+                        <div class="pill-group">
+                            <span class="skill-pill">Orientación a resultados</span>
+                            <span class="skill-pill">Responsabilidad comprobada</span>
+                            <span class="skill-pill">Trabajo en equipo bajo presión</span>
+                            <span class="skill-pill">Resolución de problemas</span>
+                            <span class="skill-pill">Adaptabilidad</span>
+                            <span class="skill-pill">Rápido aprendizaje</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-box">
+                        <h3>🛠️ Áreas de Aporte</h3>
+                        <div class="pill-group">
+                            <span class="skill-pill">Apoyo administrativo y contable</span>
+                            <span class="skill-pill">Desarrollo de proyectos técnicos</span>
+                            <span class="skill-pill">Ejecución operativa</span>
+                            <span class="skill-pill">Desarrollo Web & Juegos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROYECTO DESTACADO: JUEGO GEOMETRY DASH MULTI-JUGADOR -->
+        <section id="proyecto-juego" class="card-3d reveal" style="border-color: var(--primary);">
+            <div class="card-inner">
+                <div class="section-header">
+                    <h2>🎮 Proyecto Interactivo: GeoDash Multi-3D/2D</h2>
+                    <span class="section-tag">Carpeta /game/game.html</span>
+                </div>
+                <div class="game-showcase">
+                    <div>
+                        <p class="profile-text">
+                            Videojuego arcade moderno inspirado en <strong>Geometry Dash</strong> con generación procedural infinita de terreno aleatorio, sistema de puntuación en tiempo real y soporte local simultáneo de <strong>1 a 3 jugadores</strong>.
+                        </p>
+                        <div class="game-modes">
+                            <span class="mode-badge">🟦 Modo CUBE</span>
+                            <span class="mode-badge">🚀 Modo SHIP</span>
+                            <span class="mode-badge">⚡ Modo WAVE</span>
+                        </div>
+                        <a href="game/game.html" class="btn-play">▶ Iniciar Videojuego</a>
+                    </div>
+
+                    <div class="game-preview-box">
+                        <div style="color: var(--primary); font-weight: 800; font-size: 0.95rem;">CONTROLES MULTIJUGADOR</div>
+                        <p style="color: #94a3b8; font-size: 0.8rem; margin-top: 4px;">Hasta 3 jugadores en el mismo teclado</p>
+                        <div class="controls-mini">
+                            <div class="key-cap">J1: C / Clic / Espacio / ↑</div>
+                            <div class="key-cap">J2: Tecla B</div>
+                            <div class="key-cap">J3: Tecla N</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        Portafolio Profesional de <strong>Kliver Ángel Callisaya</strong> • La Paz, Bolivia • 2026
+    </footer>
+
+    <script>
+        /* ========================================================
+           1. CAMBIO DE MODO VISUAL (NEÓN / CYBERPUNK / CLARO)
+           ======================================================== */
+        const themes = [
+            { id: 'default', label: '🎨 Modo: Neón', rgb: '0, 240, 255', bg: '#050811' },
+            { id: 'cyber',   label: '🔮 Modo: Cyber', rgb: '236, 72, 153', bg: '#0b0514' },
+            { id: 'light',   label: '☀️ Modo: Claro', rgb: '2, 132, 199', bg: '#f1f5f9' }
+        ];
+        let currentThemeIdx = 0;
+        let particleRGB = themes[0].rgb;
+        let canvasBgColor = themes[0].bg;
+
+        const themeBtn = document.getElementById('themeToggle');
+        themeBtn.addEventListener('click', () => {
+            currentThemeIdx = (currentThemeIdx + 1) % themes.length;
+            const selected = themes[currentThemeIdx];
+            if (selected.id === 'default') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', selected.id);
+            }
+            themeBtn.textContent = selected.label;
+            particleRGB = selected.rgb;
+            canvasBgColor = selected.bg;
+        });
+
+        /* ========================================================
+           2. EFECTO MÁQUINA DE ESCRIBIR DINÁMICA
+           ======================================================== */
+        const roles = [
+            "Bachiller Técnico Humanístico • CSI La Paz",
+            "Desarrollador del Proyecto Radar Anti-collas",
+            "Jugador Semiprofesional • Club Always Ready",
+            "Apoyo Contable & Soluciones Tecnológicas"
+        ];
+        let roleIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typingEl = document.getElementById('typingText');
+
+        function typeLoop() {
+            const current = roles[roleIndex];
+            typingEl.textContent = isDeleting
+                ? current.substring(0, charIndex--)
+                : current.substring(0, charIndex++);
+
+            let delay = isDeleting ? 35 : 70;
+            if (!isDeleting && charIndex === current.length + 1) {
+                delay = 1800;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                roleIndex = (roleIndex + 1) % roles.length;
+                delay = 350;
+            }
+            setTimeout(typeLoop, delay);
+        }
+        typeLoop();
+
+        /* ========================================================
+           3. EFECTO 3D TILT INTERACTIVO EN TARJETAS
+           ======================================================== */
+        document.querySelectorAll('.card-3d').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -4.5;
+                const rotateY = ((x - centerX) / centerX) * 4.5;
+                card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            });
+        });
+
+        /* ========================================================
+           4. SCROLL REVEAL SUAVE
+           ======================================================== */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        /* ========================================================
+           5. MOTOR GRÁFICO 3D DE RED GEOMÉTRICA EN CANVAS
+           ======================================================== */
+        const canvas = document.getElementById('bg-3d');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const nodes = [];
+        const nodeCount = 95;
+        for (let i = 0; i < nodeCount; i++) {
+            nodes.push({
+                x: (Math.random() - 0.5) * 1400,
+                y: (Math.random() - 0.5) * 1400,
+                z: (Math.random() - 0.5) * 1400
+            });
+        }
+
+        let targetRotX = 0.0012;
+        let targetRotY = 0.002;
+
+        window.addEventListener('mousemove', (e) => {
+            targetRotY = ((e.clientX - width / 2) / width) * 0.015;
+            targetRotX = ((e.clientY - height / 2) / height) * 0.015;
+        });
+
+        function render3D() {
+            ctx.fillStyle = canvasBgColor;
+            ctx.fillRect(0, 0, width, height);
+
+            const projected = [];
+            const fov = 550;
+
+            for (let n of nodes) {
+                // Rotación Y
+                const x1 = n.x * Math.cos(targetRotY) - n.z * Math.sin(targetRotY);
+                const z1 = n.z * Math.cos(targetRotY) + n.x * Math.sin(targetRotY);
+                // Rotación X
+                const y2 = n.y * Math.cos(targetRotX) - z1 * Math.sin(targetRotX);
+                const z2 = z1 * Math.cos(targetRotX) + n.y * Math.sin(targetRotX);
+
+                n.x = x1;
+                n.y = y2;
+                n.z = z2;
+
+                const scale = fov / (fov + n.z + 700);
+                const x2d = n.x * scale + width / 2;
+                const y2d = n.y * scale + height / 2;
+                projected.push({ x: x2d, y: y2d, scale });
+            }
+
+            // Conexiones 3D
+            for (let i = 0; i < projected.length; i++) {
+                for (let j = i + 1; j < projected.length; j++) {
+                    const dx = projected[i].x - projected[j].x;
+                    const dy = projected[i].y - projected[j].y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 140) {
+                        const alpha = (1 - dist / 140) * 0.32;
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(${particleRGB}, ${alpha})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(projected[i].x, projected[i].y);
+                        ctx.lineTo(projected[j].x, projected[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Nodos 3D
+            for (let p of projected) {
+                if (p.scale > 0) {
+                    ctx.beginPath();
+                    ctx.fillStyle = `rgba(${particleRGB}, 0.85)`;
+                    ctx.arc(p.x, p.y, Math.max(1.4, p.scale * 3.6), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            requestAnimationFrame(render3D);
+        }
+        render3D();
+    </script>
+</body>
+</html>
